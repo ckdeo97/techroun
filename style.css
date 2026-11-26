@@ -1,0 +1,32 @@
+/* 테크로운 생활 공개 페이지(GitHub Pages). 영상·썸네일과 같은 「화이트 카탈로그」 값 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+:root { --ink: #0B1B3F; --blue: #2563FF; --hl: #C9D7FF; --tint: #E6ECFF; --grid: rgba(37, 99, 255, .08); --soft: #4A5878; }
+* { box-sizing: border-box; }
+html { background: #fff; background-image: linear-gradient(var(--grid) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--grid) 1.5px, transparent 1.5px); background-size: 40px 40px; }
+body { margin: 0 auto; max-width: 46rem; padding: 2.5rem 1.5rem 4rem; color: var(--ink); font: 500 1.0625rem/1.7 "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif; word-break: keep-all; }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 3.5rem; }
+.mark { font-weight: 900; font-size: 1.5rem; letter-spacing: -.04em; color: var(--ink); text-decoration: none; }
+.mk { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 88% / 100% 34%; }
+nav { display: flex; gap: 1.25rem; font-size: .95rem; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a[aria-current="page"] { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 92% / 100% 30%; }
+
+h1 { font-weight: 900; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.2; letter-spacing: -.035em; margin: 0 0 .5rem; }
+h2 { font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; margin: 2.5rem 0 .5rem; }
+p, ul, ol { margin: 0 0 1rem; }
+li { margin-bottom: .35rem; }
+.ko { color: var(--soft); }
+.meta { color: var(--soft); font-size: .95rem; margin-bottom: 2rem; }
+
+/* 한국어 요약: 줄 대신 옅은 면으로 나눈다(채널 규칙) */
+.summary { background: var(--tint); border-radius: 14px; padding: 1.1rem 1.35rem; margin: 0 0 2rem; }
+.summary p:last-child, .summary ul:last-child { margin-bottom: 0; }
+
+.lede { font-size: 1.2rem; line-height: 1.6; margin-bottom: 2.5rem; }
+.steps { padding-left: 1.4rem; }
+
+footer { margin-top: 4rem; padding-top: 1.25rem; font-size: .92rem; color: var(--soft); background: linear-gradient(var(--tint), var(--tint)) no-repeat 0 0 / 100% 6px; }
+footer p { margin-bottom: .4rem; }
