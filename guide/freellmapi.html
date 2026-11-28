@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code 한도 걸려도 계속 쓰기: FreeLLMAPI 정리 · 테크로운 생활</title>
+<meta name="description" content="Claude Code 사용량 한도에 걸렸을 때 FreeLLMAPI로 다른 회사 무료 모델을 이어 쓰는 방법. 설치, 무료 키, 순서, 연결 명령, 되돌리기, 약관과 데이터 주의점을 한 장에 정리했습니다.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .say { position: relative; background: var(--tint); border-radius: 14px; padding: 1rem 1.25rem; margin: .25rem 0 1.25rem; font-weight: 700; line-height: 1.6; }
+  .say p { margin: 0; padding-right: 4.75rem; font-family: "JetBrains Mono", Consolas, monospace; font-size: .95rem; word-break: break-all; }
+  .say button { position: absolute; top: .7rem; right: .7rem; font: 700 .85rem "Pretendard", sans-serif; color: #fff; background: var(--blue); border: 0; border-radius: 999px; padding: .4rem .8rem; cursor: pointer; }
+  .say button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-right: .5rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: 1rem; vertical-align: .15em; }
+  .note { color: var(--soft); font-size: .95rem; }
+  .warn { background: #fff; border-radius: 16px; padding: 1.25rem 1.35rem .5rem; margin: 2.5rem 0; box-shadow: 0 0 0 3px var(--hl) inset; }
+  .warn h2 { margin-top: 0; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 .4rem; margin: .5rem 0 1rem; font-size: .98rem; }
+  th, td { text-align: left; padding: .55rem .75rem; vertical-align: top; }
+  th { font-weight: 800; }
+  tbody td { background: var(--tint); }
+  tbody td:first-child { border-radius: 10px 0 0 10px; font-weight: 700; white-space: nowrap; }
+  tbody td:last-child { border-radius: 0 10px 10px 0; }
+  code { font-family: "JetBrains Mono", Consolas, monospace; font-size: .92em; background: var(--tint); padding: .05em .35em; border-radius: 6px; }
+  @media print {
+    html { background: none; }
+    .say button, nav { display: none; }
+    .say p { padding-right: 0; }
+    a { color: var(--ink); }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 500; font-size: .85em; color: var(--soft); }
+    h2 { break-after: avoid; }
+    .say, .warn, table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="../"><span class="mk">테크</span>로운 생활</a>
+  <nav aria-label="사이트">
+    <a href="https://www.youtube.com/@techroun">유튜브 채널</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Claude Code 한도 걸려도 계속 쓰기: FreeLLMAPI 정리</h1>
+  <p class="meta">영상 「클로드 코드 한도 걸려도 멈추지 않는 법」을 따라 할 수 있게 정리했어요. 2026년 11월 29일 기준, 윈도우 Microsoft Store 앱 0.16.48로 직접 설치해 확인했어요.</p>
+
+  <div class="summary">
+    <p><strong>한 줄 요약:</strong> Pro 한도에 걸려도, 단순한 일은 다른 회사 무료 모델로 이어 가요.</p>
+    <ol>
+      <li>FreeLLMAPI 설치</li>
+      <li>무료 키 넣기(없어도 바로 되지만 넣는 게 좋아요)</li>
+      <li>모델 순서(라우팅 전략) 고르기</li>
+      <li>Claude Code에 연결하는 명령 한 줄</li>
+    </ol>
+    <p>이때 답하는 건 <strong>Claude가 아니에요.</strong> 어려운 일은 원래 Claude로 하세요. 아래 <a href="#warn">알아 둘 것</a>을 꼭 읽어 주세요.</p>
+  </div>
+
+  <h2><span class="num">1</span>설치</h2>
+  <ul>
+    <li><strong>윈도우:</strong> Microsoft Store에서 「FreeLLMAPI」를 검색해 설치하면 끝이에요. 게시자는 Tash Ahmed예요. 설치하면 대시보드가 <code>http://127.0.0.1:31415</code>에서 한국어로 열려요.</li>
+    <li><strong>맥·리눅스:</strong> 도커가 있으면 명령 한 줄로 설치돼요. 이 방식은 대시보드 주소가 <code>http://127.0.0.1:3001</code>이에요.</li>
+  </ul>
+  <div class="say"><p>curl -fsSL https://freellmapi.co/install.sh | bash</p><button type="button">복사</button></div>
+  <p class="note">모두 내 컴퓨터에서만 돌아가요. 넣은 키는 내 컴퓨터에 암호화(AES-256-GCM)돼서 저장돼요. 저장소는 개인 실험용이라고 밝히고 있으니, 인터넷에 열어 두지 마세요.</p>
+
+  <h2><span class="num">2</span>무료 키 넣기</h2>
+  <p>설치 직후에도 가입 없이 쓰는 무료 제공자(Kilo Gateway, OVH AI Endpoints, AI Horde 등)가 켜져 있어서 바로 돼요. 다만 느리거나 자주 실패해요. 쓸 만하게 쓰려면 아래 중 한두 곳에 가입해 무료 키를 받아 넣으세요.</p>
+  <table>
+    <thead><tr><th scope="col">회사</th><th scope="col">키 받는 곳</th><th scope="col">메모</th></tr></thead>
+    <tbody>
+      <tr><td>Groq</td><td><a href="https://console.groq.com/keys">console.groq.com/keys</a></td><td>영상에서 추천한 곳. 빠름</td></tr>
+      <tr><td>Cerebras</td><td><a href="https://cloud.cerebras.ai">cloud.cerebras.ai</a></td><td>영상에서 추천한 곳. 빠름</td></tr>
+      <tr><td>OpenRouter</td><td><a href="https://openrouter.ai/keys">openrouter.ai/keys</a></td><td>여러 무료 모델을 한 키로</td></tr>
+    </tbody>
+  </table>
+  <p>대시보드 <strong>모델</strong> 화면의 「시작하기」 카드에서 <strong>키 추가</strong>를 누르고 받은 키를 붙여 넣으면 돼요. 터미널을 좋아하면 이것도 돼요.</p>
+  <div class="say"><p>npx freellmapi keys add groq</p><button type="button">복사</button></div>
+  <p class="note">무료 한도와 제공 모델은 회사가 예고 없이 바꿀 수 있어요.</p>
+
+  <h2><span class="num">3</span>순서(라우팅 전략) 고르기</h2>
+  <p>대시보드 <strong>모델</strong> 화면의 「라우팅 전략」에서 고르면, 그 기준으로 모델을 골라 줘요.</p>
+  <ul>
+    <li><strong>균형 잡힌</strong>(기본): 신뢰성 50%, 속도 25%, 지능 25%로 점수를 매겨요.</li>
+    <li><strong>가장 똑똑하다</strong>: 답의 수준이 먼저일 때.</li>
+    <li><strong>가장 빠른</strong>: 짧은 일을 빨리 끝낼 때.</li>
+  </ul>
+  <p>한 모델이 한도에 걸리거나 실패하면 <strong>자동으로 다음 모델로 넘어가요</strong>(폴백 체인). 따로 할 일은 없어요.</p>
+
+  <h2><span class="num">4</span>Claude Code에 연결</h2>
+  <ol>
+    <li>대시보드 <strong>에이전트</strong> 화면의 Claude Code 칸에서 통합 키를 복사해요. 모델 화면의 「API 키 복사」 버튼도 같은 키예요.</li>
+    <li>터미널에 아래 명령을 치고, 끝에 복사한 키를 붙여서 실행해요.</li>
+  </ol>
+  <div class="say"><p>npx freellmapi launch --api-key 여기에_복사한_키</p><button type="button">복사</button></div>
+  <p>그러면 이 도구에 연결된 Claude Code가 열려요. 내 설정 파일은 건드리지 않고, <strong>이번 창에서만</strong> 연결되는 방식이에요.</p>
+  <ul>
+    <li><strong>연결됐는지 확인:</strong> Claude Code 안에서 <code>/status</code>를 치면 <code>Anthropic base URL</code> 줄에 <code>127.0.0.1</code> 주소가 보여요.</li>
+    <li><strong>원래 Claude로 돌아가기:</strong> 그 창을 닫고, 새 창에서 평소처럼 <code>claude</code>를 치면 돼요.</li>
+    <li><strong>점검:</strong> <code>npx freellmapi doctor claude</code>를 치면 Claude Code가 지금 어디로 가는지 알려 줘요.</li>
+  </ul>
+  <p class="note">설정 파일에 영구로 바꾸는 <code>npx freellmapi setup-claude</code>도 있어요. 그러면 평소 <code>claude</code>도 무료 모델로 가니, 나눠 쓰려면 위의 <code>launch</code>가 편해요.</p>
+
+  <h2>이렇게 나눠 쓰세요</h2>
+  <table>
+    <thead><tr><th scope="col">일</th><th scope="col">어디로</th></tr></thead>
+    <tbody>
+      <tr><td>설계, 어려운 버그</td><td>원래 Claude(Pro 한도)</td></tr>
+      <tr><td>주석 달기, 파일 정리, 간단한 수정</td><td>FreeLLMAPI로 연결한 창</td></tr>
+    </tbody>
+  </table>
+  <p>그러면 Pro 한도는 중요한 일에만 쓰고, 한도에 걸렸을 때도 단순한 일은 멈추지 않고 이어 가요.</p>
+
+  <section class="warn" id="warn" aria-labelledby="warn-h">
+    <h2 id="warn-h">쓰기 전에 알아 둘 것</h2>
+    <p><strong>1. 답하는 건 Claude가 아니에요.</strong> 무료 모델은 하루 한도가 있고 실패도 꽤 해요. 직접 해 봤을 때(2026-11-29) 앞의 모델 세 개가 빈 답을 내고, 네 번째 모델(kilo-auto/free)에서야 답이 왔어요. Claude Code 화면에서는 모델이 자기를 Claude라고 말할 수 있으니, 실제로 어떤 모델이 답했는지는 대시보드 <strong>분석</strong> 화면의 최근 통화에서 보세요. Anthropic 문서도 Claude Code를 Claude가 아닌 모델로 보내는 건 지원하지 않는다고 적어 두었어요.</p>
+    <p><strong>2. 회사마다 약관이 달라요.</strong> 저장소 안의 약관 정리(2026년 5월 재검토, 법률 자문은 아님)에 따르면 기본 원칙은 <strong>회사 하나에 계정 하나, 나 혼자만 쓰기</strong>예요. 되팔거나 남과 나눠 쓰면 안 돼요.</p>
+    <table>
+      <thead><tr><th scope="col">저장소 정리</th><th scope="col">회사</th></tr></thead>
+      <tbody>
+        <tr><td>대체로 괜찮음</td><td>Groq, Cerebras, Mistral, OpenRouter 등</td></tr>
+        <tr><td>주의</td><td>Google Gemini, NVIDIA, Z.ai</td></tr>
+        <tr><td>피하기</td><td>Cohere(개인 용도 금지)</td></tr>
+      </tbody>
+    </table>
+    <p><strong>3. 데이터를 조심하세요.</strong> 예를 들어 Gemini API 무료 사용분은 입력한 내용을 제품 개선에 쓰고 사람이 검토할 수도 있다고 약관에 적혀 있어요. 약관도 민감한 정보, 기밀, 개인 정보를 넣지 말라고 해요. <strong>회사 코드나 개인 정보는 무료 모델에 넣지 마세요.</strong></p>
+  </section>
+
+  <h2>공식 링크</h2>
+  <ul>
+    <li>FreeLLMAPI 저장소: <a href="https://github.com/tashfeenahmed/freellmapi">github.com/tashfeenahmed/freellmapi</a></li>
+    <li>Claude 요금제(Pro 5시간·주간 한도): <a href="https://claude.com/pricing">claude.com/pricing</a></li>
+    <li>Claude 사용량 한도 도움말: <a href="https://support.claude.com/en/articles/11647753-usage-and-length-limits">support.claude.com/en/articles/11647753</a></li>
+    <li>Claude Code LLM 게이트웨이 문서: <a href="https://code.claude.com/docs/en/llm-gateway">code.claude.com/docs/en/llm-gateway</a></li>
+    <li>Gemini API 추가 약관: <a href="https://ai.google.dev/gemini-api/terms">ai.google.dev/gemini-api/terms</a></li>
+  </ul>
+  <p class="note">2026년 11월 29일에 확인했어요. 도구가 자주 업데이트되니 버튼 이름이나 명령이 다르면 저장소 README를 먼저 보세요.</p>
+</main>
+
+<footer>
+  <p>테크로운 생활 · 새 IT 기기와 AI를 처음 쓰는 사람에게 첫날 할 일부터 알려 주는 채널이에요. <a href="https://www.youtube.com/@techroun">youtube.com/@techroun</a></p>
+  <p>이 문서는 Anthropic, FreeLLMAPI 개발자와 관계없는 개인 채널이 공식 페이지와 직접 써 본 결과를 보고 정리한 거예요.</p>
+</footer>
+
+<script>
+  document.querySelectorAll(".say button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function () {
+        b.textContent = "복사됨";
+        setTimeout(function () { b.textContent = "복사"; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>
