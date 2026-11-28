@@ -18,45 +18,59 @@
 
 <main>
   <h1>Privacy Policy</h1>
-  <p class="meta">techroun uploader. Effective 27 November 2026.</p>
+  <p class="meta">techroun uploader. Effective 28 November 2026.</p>
 
   <div class="summary" lang="ko">
     <p><strong>한국어 요약</strong></p>
     <ul>
       <li>이 도구는 YouTube API 서비스를 사용하며, 채널 운영자 본인 계정에만 로그인합니다.</li>
-      <li>저장하는 것은 운영자 컴퓨터의 로그인 토큰과 올린 영상 ID 목록뿐입니다. 서버에 저장하거나 남에게 넘기지 않습니다.</li>
+      <li>채널 영상에 달린 공개 댓글을 읽어, 정해 둔 키워드(예: 「처음」)가 있으면 정리 문서 링크를 답글로 답니다. 댓글 내용·닉네임·채널 ID는 저장하지 않습니다.</li>
+      <li>저장하는 것은 운영자 컴퓨터의 로그인 토큰, 올린 영상 ID 목록, 답글을 단 댓글의 ID 기록(30일 뒤 삭제)뿐입니다. 서버에 저장하거나 남에게 넘기지 않습니다.</li>
       <li>접근 권한은 채널의 브랜드 계정(테크로운 생활)에 걸립니다. Google 계정에서 테크로운 생활로 전환한 뒤 <a href="https://myaccount.google.com/connections">연결된 앱</a>에서 언제든 끊을 수 있습니다.</li>
     </ul>
   </div>
 
   <h2>Who this policy is about</h2>
-  <p>techroun uploader is a personal tool run only by the owner of the YouTube channel 테크로운 생활 (@techroun), on the owner's own computer. It signs in only with the owner's Google Account, to the channel's Brand Account (테크로운 생활). It does not collect data from viewers or from anyone else.</p>
+  <p>techroun uploader is a personal tool run only by the owner of the YouTube channel 테크로운 생활 (@techroun), on the owner's own computer. It signs in only with the owner's Google Account, to the channel's Brand Account (테크로운 생활). It does not collect personal data from viewers. The only viewer data it handles is the text of public comments on the channel's own videos, read to answer requests for the channel's free guides (see below).</p>
 
   <h2>YouTube API Services</h2>
-  <p>techroun uploader uses YouTube API Services to upload videos. By using it you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of data is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+  <p>techroun uploader uses YouTube API Services to upload videos and to reply to comments on the channel's own videos. By using it you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of data is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 
   <h2>What the tool accesses</h2>
-  <p>After the owner signs in with Google OAuth 2.0, the tool asks for two permissions:</p>
+  <p>After the owner signs in with Google OAuth 2.0, the tool asks for these permissions:</p>
   <ul>
     <li><strong>Manage your YouTube videos</strong> (youtube.upload): to upload the owner's video as private and set its title, description, tags and thumbnail.</li>
     <li><strong>View your YouTube account</strong> (youtube.readonly): only to read the signed-in channel's ID and confirm it is 테크로운 생활 before uploading.</li>
   </ul>
-  <p>It does not read comments, subscribers, analytics, other channels or any other user's data.</p>
+    <li><strong>Manage your YouTube account</strong> (youtube.force-ssl), held in a separate token: to read public comments on the channel's own videos, post replies from the channel, and update the descriptions of the channel's own videos.</li>
+  </ul>
+  <p>It does not read subscribers, analytics, other channels' videos or any user's private data.</p>
+
+  <h2>Comment replies</h2>
+  <p>At the end of some videos the owner offers a free guide: viewers who comment a keyword (for example 「처음」) get a reply from the channel with a link to the guide on this website. To do this the tool:</p>
+  <ul>
+    <li>reads public comments on the channel's own videos, about every 10 minutes;</li>
+    <li>checks each new comment's text for a keyword, in memory, and does not save the comment text, the commenter's name or channel ID;</li>
+    <li>posts one reply with the guide link, and records only the comment ID, the video ID, the keyword, the time and the reply ID, so it does not reply twice. These records are deleted after 30 days.</li>
+  </ul>
+  <p>The guides are open web pages. They ask for no sign-in, email or other information.</p>
 
   <h2>What is stored, and where</h2>
   <ul>
     <li>The OAuth access and refresh token, in a file on the owner's computer.</li>
     <li>A list of the video IDs the tool has uploaded, in a file on the owner's computer, so the same video is not uploaded twice.</li>
+    <li>The comment reply records described above (comment ID, video ID, keyword, time, reply ID), in a file on the owner's computer, for 30 days.</li>
   </ul>
   <p>Nothing is stored on a server. This website is a static page hosted by GitHub Pages and sets no cookies; GitHub may keep standard server logs under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
 
   <h2>How data is used and shared</h2>
-  <p>The data above is used only to upload the owner's own videos to the owner's own channel. It is not sold, shared with third parties, used for advertising or combined with other data.</p>
+  <p>The data above is used only to upload the owner's own videos to the owner's own channel and to answer guide requests in its comments. It is not sold, shared with third parties, used for advertising or combined with other data.</p>
 
   <h2>Keeping and deleting data</h2>
   <ul>
     <li>The token is kept until the owner deletes the token file or revokes access. Revoking access makes the token useless right away.</li>
     <li>The list of uploaded video IDs is kept while those videos exist on the channel, and is deleted when the owner deletes the project folder or on request.</li>
+    <li>Comment reply records are deleted 30 days after the reply.</li>
     <li>The tool keeps no other YouTube API data. If it ever did, that data would be deleted or refreshed within 30 days, as the YouTube API Services Developer Policies require.</li>
   </ul>
 
@@ -65,12 +79,12 @@
   <ol>
     <li>Open <a href="https://myaccount.google.com/">Google Account</a> and switch to the <strong>테크로운 생활</strong> Brand Account (select the profile picture, then the account).</li>
     <li>Open <a href="https://myaccount.google.com/connections">Connected apps</a> (Security, Your connections to third-party apps and services).</li>
-    <li>Select <strong>techroun uploader</strong>, then <strong>Delete all connections</strong>.</li>
+    <li>Select <strong>techroun uploader</strong>, then <strong>Delete all connections</strong>. This removes both the upload and the comment-reply access.</li>
   </ol>
   <p>The tool can no longer access the channel after that. If the tool was ever connected to a personal account instead, the same option is in that account's <a href="https://myaccount.google.com/connections">Connected apps</a>.</p>
 
   <h2>Children</h2>
-  <p>The tool is used by one adult channel owner and does not collect information from children.</p>
+  <p>The tool is used by one adult channel owner and does not collect information from children. It does not store information about the people whose comments it answers.</p>
 
   <h2>Changes</h2>
   <p>If this policy changes, the new version is posted on this page with a new effective date.</p>
