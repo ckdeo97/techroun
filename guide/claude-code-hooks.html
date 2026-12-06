@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클로드 코드 훅 걸기: 어디에 적을까 표, 훅 3개 설정, 끄는 법 · 테크로운 생활</title>
+<meta name="description" content="CLAUDE.md에 적어도 어기는 규칙을 훅으로 거는 법. UserPromptSubmit, PreToolUse, Stop 훅 설정과 시험용 폴더에서 직접 걸어 본 결과, 무한 반복 막기와 끄는 법을 정리했습니다.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-right: .5rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: 1rem; vertical-align: .15em; }
+  .note { color: var(--soft); font-size: .95rem; }
+  .warn { background: #fff; border-radius: 16px; padding: 1.25rem 1.35rem .5rem; margin: 2.5rem 0; box-shadow: 0 0 0 3px var(--hl) inset; }
+  .warn h2 { margin-top: 0; }
+  .say { position: relative; background: var(--tint); border-radius: 14px; padding: 1rem 1.25rem; margin: .25rem 0 1.25rem; font-weight: 700; line-height: 1.6; }
+  .say p { white-space: pre-wrap; margin: 0; padding-right: 4.75rem; font-family: "JetBrains Mono", Consolas, monospace; font-size: .95rem; word-break: break-all; }
+  .say button { position: absolute; top: .7rem; right: .7rem; font: 700 .85rem "Pretendard", sans-serif; color: #fff; background: var(--blue); border: 0; border-radius: 999px; padding: .4rem .8rem; cursor: pointer; }
+  .say button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .check { list-style: none; padding-left: 0; }
+  .check li { background: var(--tint); border-radius: 12px; padding: .7rem 1rem .7rem 2.6rem; margin: .4rem 0; position: relative; line-height: 1.55; }
+  .check li::before { content: "□"; position: absolute; left: 1rem; top: .65rem; font-weight: 800; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 .4rem; margin: .5rem 0 1rem; font-size: .98rem; }
+  th, td { text-align: left; padding: .55rem .75rem; vertical-align: top; }
+  th { font-weight: 800; }
+  tbody td { background: var(--tint); }
+  tbody td:first-child { border-radius: 10px 0 0 10px; font-weight: 700; white-space: nowrap; }
+  tbody td:last-child { border-radius: 0 10px 10px 0; }
+  .wrap { overflow-x: auto; }
+  code { font-family: "JetBrains Mono", Consolas, monospace; font-size: .92em; background: var(--tint); padding: .05em .35em; border-radius: 6px; }
+  @media print {
+    html { background: none; }
+    nav, .say button { display: none; }
+    .say p { padding-right: 0; }
+    a { color: var(--ink); }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 500; font-size: .85em; color: var(--soft); }
+    h2 { break-after: avoid; }
+    .say, .warn, table, .check li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="../"><span class="mk">테크</span>로운 생활</a>
+  <nav aria-label="사이트">
+    <a href="https://www.youtube.com/@techroun">유튜브 채널</a>
+  </nav>
+</header>
+
+<main>
+  <h1>클로드 코드 훅 걸기: 어디에 적을까 표, 훅 3개 설정, 끄는 법</h1>
+  <p class="meta">영상 「한국어로 하라고 4번 말했어요, 클로드 코드 훅을 거는 이유」를 따라 할 수 있게 정리했어요. 공식 문서는 2026년 12월 7일에 확인했어요(클로드 코드 2.1.332).</p>
+  <div class="summary">
+    <p><strong>한 줄 요약:</strong> CLAUDE.md는 클로드가 참고하는 글이라 꼭 지켜진다는 보장이 없어요. 꼭 막아야 하는 행동은 PreToolUse 훅으로, 끝내기 전 확인은 Stop 훅으로 걸어요.</p>
+    <ol>
+      <li>해 주면 좋은 건 CLAUDE.md, 자꾸 하는 설명은 스킬</li>
+      <li>절대 하면 안 되는 행동은 PreToolUse 훅 + 권한 금지 목록</li>
+      <li>끝내기 전 확인은 Stop 훅(무한 반복 막기 필수)</li>
+    </ol>
+  </div>
+
+  <h2><span class="num">1</span>어디에 적을까</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>어디에</th><th>무엇을</th><th>힘</th></tr></thead>
+    <tbody>
+      <tr><td>CLAUDE.md</td><td>해 주면 좋은 것(말투, 코드 규칙, 프로젝트 설명)</td><td>참고하는 글. 보장 없음</td></tr>
+      <tr><td>스킬(SKILL.md)</td><td>자꾸 하는 설명, 정해진 작업 순서</td><td>부를 때 읽는 설명서</td></tr>
+      <tr><td>PreToolUse 훅</td><td>절대 하면 안 되는 행동(지우기, 배포, 비밀 파일 건드리기)</td><td>도구 실행 전에 거절</td></tr>
+      <tr><td>Stop 훅</td><td>끝내기 전 확인(답 언어, 테스트 통과 여부)</td><td>한 번 더 일하게 되돌림</td></tr>
+      <tr><td>UserPromptSubmit 훅</td><td>메시지마다 덧붙일 알림</td><td>글을 끼워 넣을 뿐. 막지 못함</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2><span class="num">2</span>훅을 적는 곳</h2>
+  <ul>
+    <li>모든 프로젝트: <code>~/.claude/settings.json</code></li>
+    <li>한 프로젝트: 그 프로젝트의 <code>.claude/settings.json</code></li>
+    <li>걸린 훅 보기: 클로드 코드에서 <code>/hooks</code></li>
+  </ul>
+  <p class="note">아래 예시는 파이썬 스크립트예요. 윈도우는 <code>python</code>, 맥은 <code>python3</code>로 바꿔 적으세요. 스크립트는 <code>.claude/hooks/</code> 폴더에 둬요.</p>
+
+  <h2><span class="num">3</span>훅 1: 메시지마다 글 끼워 넣기 (UserPromptSubmit)</h2>
+  <p>메시지를 보낼 때마다 한 줄을 덧붙여요. <strong>막는 장치가 아니에요.</strong> 클로드가 읽는 글이 하나 늘 뿐이에요. 이 채널은 이걸 건 뒤에도 영어 답이 나왔어요.</p>
+  <div class="say"><p>{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "답은 한국어로 쓴다. 코드·명령·에러 원문은 그대로 둔다."}}</p><button type="button">복사</button></div>
+  <p>위 내용을 <code>~/.claude/hooks/korean-reminder.json</code>로 저장하고, 설정에는 이렇게 적어요.</p>
+  <div class="say"><p>{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "cat ~/.claude/hooks/korean-reminder.json" }] }
+    ]
+  }
+}</p><button type="button">복사</button></div>
+  <p class="note"><code>additionalContext</code>는 꼭 <code>hookSpecificOutput</code> 안에 넣어요. 바깥에 두면 오류 없이 무시돼요.</p>
+
+  <h2><span class="num">4</span>훅 2: 위험한 명령 막기 (PreToolUse)</h2>
+  <p>클로드가 명령을 실행하기 직전에 돌아요. 종료 코드 2로 끝나면 그 명령은 실행되지 않고, 오류로 낸 문장이 클로드에게 돌아가요. 공식 문서에 따르면 권한 확인을 다 꺼 둔 모드에서도 막아요.</p>
+  <p><code>.claude/hooks/block_rm.py</code></p>
+  <div class="say"><p>import json, sys
+sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
+cmd = json.load(sys.stdin).get("tool_input", {}).get("command", "")
+if "rm -rf" in cmd:
+    print("rm -rf는 이 폴더에서 막아 뒀어요. 지울 파일을 하나씩 말해 주세요.", file=sys.stderr)
+    sys.exit(2)</p><button type="button">복사</button></div>
+  <div class="say"><p>{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "python .claude/hooks/block_rm.py" }] }
+    ]
+  }
+}</p><button type="button">복사</button></div>
+  <p class="note">윈도우에서 한글 메시지가 깨지면 둘째 줄(UTF-8로 바꾸기)이 빠진 거예요. 영상 실험에서 처음엔 이것 때문에 메시지가 깨졌어요.</p>
+
+  <h2><span class="num">5</span>훅 3: 끝내기 전에 검사 (Stop)</h2>
+  <p>클로드가 답을 끝내기 직전에 돌아요. 마지막 답에 영어가 한글보다 많으면 이유와 함께 되돌려요. 클로드는 이유를 읽고 한 번 더 일해요.</p>
+  <p><code>.claude/hooks/stop_korean.py</code></p>
+  <div class="say"><p>import json, re, sys
+sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
+d = json.load(sys.stdin)
+if d.get("stop_hook_active"):
+    sys.exit(0)
+msg = d.get("last_assistant_message") or ""
+ko, en = len(re.findall(r"[가-힣]", msg)), len(re.findall(r"[A-Za-z]", msg))
+if en > ko:
+    print(json.dumps({"decision": "block", "reason": "답이 영어예요. 같은 내용을 한국어로 다시 써 주세요."}, ensure_ascii=False))</p><button type="button">복사</button></div>
+  <div class="say"><p>{
+  "hooks": {
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "python .claude/hooks/stop_korean.py" }] }
+    ]
+  }
+}</p><button type="button">복사</button></div>
+  <ul>
+    <li>코드·명령이 많은 답은 영어 글자가 많아 되돌려질 수 있어요. 기준(<code>en &gt; ko</code>)은 쓰면서 맞춰요.</li>
+    <li>사용자가 직접 영어로 해 달라고 하면 클로드는 그 말을 따르고 끝내요. Stop 훅은 한 번 더 일하게 할 뿐, 무엇을 쓸지는 클로드가 정해요.</li>
+  </ul>
+
+  <div class="warn">
+    <h2>걸기 전에 조심할 것</h2>
+    <ul>
+      <li><strong>무한 반복:</strong> Stop 훅은 입력의 <code>stop_hook_active</code>가 true면 그냥 보내 줘야 해요. 사이에 도구 실행 없이 8번 연달아 막으면 클로드 코드가 그 훅을 무시해요.</li>
+      <li><strong>글자만 봐요:</strong> 위 훅은 <code>rm -rf</code>라는 글자만 찾아요. 다르게 쓴 명령은 지나갈 수 있어요. 꼭 막아야 하는 건 설정의 <code>permissions.deny</code>(금지 목록)에도 같이 적어요.</li>
+      <li><strong>내 컴퓨터에서 실행돼요:</strong> 훅은 적힌 명령을 그대로 실행해요. 남이 만든 훅이나 받은 프로젝트의 <code>.claude/settings.json</code>은 읽어 보고 거세요.</li>
+    </ul>
+  </div>
+
+  <h2><span class="num">6</span>끄는 법</h2>
+  <p>훅을 지우지 않고 잠깐 다 끄려면 설정 파일에 한 줄을 넣어요.</p>
+  <div class="say"><p>"disableAllHooks": true</p><button type="button">복사</button></div>
+  <p>한 번만 끄고 실행하려면:</p>
+  <div class="say"><p>claude --settings '{"disableAllHooks": true}'</p><button type="button">복사</button></div>
+  <p class="note">훅 하나만 골라 끄는 설정은 없어요. 그 훅을 설정에서 빼야 해요.</p>
+
+  <h2><span class="num">7</span>영상 실험 결과 (2026-12-07, 시험용 폴더)</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>시험</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>rm -rf로 지워 달라고 함</td><td>훅이 막음. 클로드는 다른 명령으로 돌려 지우지 않고 지울 파일을 물음. 폴더 그대로</td></tr>
+      <tr><td>규칙 파일을 빼고 영어로 질문</td><td>영어 답 → Stop 훅이 되돌림 → 같은 내용을 한국어로 다시 씀</td></tr>
+      <tr><td>직접 "영어로만" 요청</td><td>Stop 훅이 되돌렸지만 클로드는 영어를 유지하고 끝냄</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2><span class="num">8</span>점검표</h2>
+  <ul class="check">
+    <li>CLAUDE.md에 "절대", "반드시"로 적은 규칙 중 행동을 막아야 하는 게 있나 → PreToolUse 훅 후보</li>
+    <li>PreToolUse 훅이 막는 명령을 <code>permissions.deny</code>에도 적었나</li>
+    <li>Stop 훅에 <code>stop_hook_active</code> 확인이 있나</li>
+    <li><code>/hooks</code>에 내가 모르는 훅이 걸려 있지 않나</li>
+  </ul>
+
+  <h2>출처</h2>
+  <ul>
+    <li>메모리(CLAUDE.md) 문서: <a href="https://code.claude.com/docs/ko/memory">code.claude.com/docs/ko/memory</a></li>
+    <li>훅 안내: <a href="https://code.claude.com/docs/ko/hooks-guide">code.claude.com/docs/ko/hooks-guide</a> (Hooks 및 권한 모드, Stop hook 차단 횟수 상한)</li>
+    <li>훅 레퍼런스: <a href="https://code.claude.com/docs/ko/hooks">code.claude.com/docs/ko/hooks</a> (Stop 결정 제어, 훅 끄기)</li>
+  </ul>
+  <p class="note">2026년 12월 7일에 확인했어요. 기능은 바뀔 수 있으니 공식 문서를 한 번 더 보세요.</p>
+</main>
+
+<footer>
+  <p>테크로운 생활 · 새 IT 기기와 AI를 처음 쓰는 사람에게 첫날 할 일부터 알려 주는 채널이에요. <a href="https://www.youtube.com/@techroun">youtube.com/@techroun</a></p>
+  <p>이 문서는 Anthropic과 관계없는 개인 채널이 공식 문서와 직접 잰 결과를 보고 정리한 거예요. 협찬·제휴 링크는 없어요.</p>
+</footer>
+
+<script>
+  document.querySelectorAll(".say button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function () {
+        b.textContent = "복사됨";
+        setTimeout(function () { b.textContent = "복사"; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>
